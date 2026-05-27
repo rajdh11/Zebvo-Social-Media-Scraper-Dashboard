@@ -2,8 +2,15 @@ import { NextResponse, NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 
 export async function GET(req: NextRequest) {
+  // Prevent build errors on Vercel if DB is not accessible during static collection phase
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ success: true, data: [] });
+  }
+
   try {
     const searchParams = req.nextUrl.searchParams;
     const platform = searchParams.get('platform');
