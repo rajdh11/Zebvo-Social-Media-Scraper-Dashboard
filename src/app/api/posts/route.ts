@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
+    const searchParams = req.nextUrl.searchParams;
     const platform = searchParams.get('platform');
     const category = searchParams.get('category');
     const sentiment = searchParams.get('sentiment');
