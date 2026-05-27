@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Post {
+  id              String   @id @default(uuid())
+  platform        String   // Twitter, Facebook, Reddit, etc.
+  content         String   // The original post content
+  translatedContent String? // On-demand translated content
+  author          String   // Display name
+  authorHandle    String   // @handle
+  publishedAt     DateTime // When it was posted
+  region          String?  // e.g. "India", "USA", "UK"
+  language        String   // Original language code, e.g. "en", "hi"
+  
+  // NLP processed fields
+  category        String   // "Application", "Renewal", "Visa", etc.
+  summary         String   // ~30 word summary
+  sentiment       String   // "Positive", "Negative", "Neutral"
+  isGibberish     Boolean  @default(false) // If true, filter out from main feed
+  
+  // Engagement metrics
+  engagement      Int      @default(0) // Likes, retweets, comments combined
+
+  // Clustering
+  clusterId       String?  // ID to group similar/duplicate posts
+  cluster         Cluster? @relation(fields: [clusterId], references: [id])
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Cluster {
+  id          String   @id @default(uuid())
+  topic       String   // Short topic description for the cluster
+  posts       Post[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

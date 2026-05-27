@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Social Media Scraper Dashboard
 
-## Getting Started
+A full-stack Next.js application that aggregates and intelligenty organizes social media content related to passports. 
 
-First, run the development server:
+## Features
+- **Real-time generation**: Mocks realistic passport-related posts across platforms (Twitter, Facebook, Reddit, etc.) for demonstration purposes without requiring paid third-party scraping APIs.
+- **NLP Processing (Gemini AI)**: Analyzes posts for sentiment, auto-categorizes them, detects gibberish/spam, assigns a cluster topic, and generates a short AI summary. Fallback mock NLP exists if no API key is provided.
+- **Multilingual Translation**: On-demand translation to 10 different languages using Gemini AI.
+- **Clustered View**: Intelligently groups repetitive posts together under a single "topic cluster" to clean up the feed.
+- **Filter & Sort**: Advanced filtering by platform, category, sentiment, gibberish status, region, language, creator handle, and min engagement. Sort by time or engagement.
+- **Search**: Keyword search across original content, AI summaries, creator names, and translated content.
+- **Export**: Download filtered results as CSV or PDF.
+- **Premium UI**: Built with Vanilla CSS, featuring a modern glassmorphism design system.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Setup Instructions
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Install dependencies:**
+   \`\`\`bash
+   npm install
+   \`\`\`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+2. **Database Setup (SQLite):**
+   \`\`\`bash
+   npx prisma db push
+   npx prisma generate
+   \`\`\`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. **Environment Variables:**
+   Create a \`.env\` file in the root directory and add the following:
+   \`\`\`env
+   DATABASE_URL="file:./dev.db"
+   GEMINI_API_KEY="your_gemini_api_key" # Optional: Will use mock NLP if omitted
+   \`\`\`
 
-## Learn More
+4. **Run the Development Server:**
+   \`\`\`bash
+   npm run dev
+   \`\`\`
+   Access the dashboard at [http://localhost:3000](http://localhost:3000).
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Frontend**: Next.js (App Router), React, Vanilla CSS.
+- **Backend**: Next.js API Routes.
+- **Database**: SQLite via Prisma ORM.
+- **AI/NLP**: Google Generative AI (\`gemini-1.5-flash\`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API Endpoints
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- \`GET /api/posts\`: Fetch and filter stored posts. Accepts query params: \`search\`, \`platform\`, \`category\`, \`sentiment\`, \`hideGibberish\`.
+- \`POST /api/scrape\`: Trigger the mock scraper and run the NLP pipeline to generate new data. Body: \`{ count: number }\`.
+- \`POST /api/translate\`: Translate a post's content. Body: \`{ postId: string, targetLanguage: string }\`.
